@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 import type { PluginHookAgent, PluginHookContext } from "@getpaseo/plugin/server";
 import { titleStyleSettings, type TitleStyleSettings } from "../shared/settings";
-import { matchesWorkspace } from "../shared/regex";
+import { matchesWorkspace, matchesMetadata } from "../shared/regex";
 
 type PaseoApi = PluginHookContext["paseo"];
 
@@ -34,24 +34,45 @@ export async function readSettings(): Promise<TitleStyleSettings> {
   }
 }
 
-async function resolveModel(
-  paseo: PaseoApi,
-  override: string,
-): Promise<{ provider: string; model?: string; thinkingOptionId?: string } | null> {
+type TitleModel = { provider: string; model?: string; thinkingOptionId?: string };
+
+async function resolveModels(paseo: PaseoApi, override: string, agent: PluginHookAgent): Promise<TitleModel[]> {
   if (override) {
     const [provider, ...rest] = override.split("/");
-    if (!provider) return null;
-    return { provider, model: rest.join("/") || undefined };
+    return provider ? [{ provider, model: rest.join("/") || undefined }] : [];
   }
-  const { config } = await paseo.config.get();
-  const metadata = (
-    config as {
-      metadataGeneration?: {
-        providers?: Array<{ provider: string; model?: string; thinkingOptionId?: string }>;
-      };
+  const home = process.env.PASEO_HOME || path.join(homedir(), ".paseo");
+  let configured: TitleModel[] = [];
+  let providerSettings: Record<string, { enabled?: boolean }> = {};
+  try {
+    const config = JSON.parse(await readFile(path.join(home, "config.json"), "utf8")) as { agents?: { providers?: Record<string, { enabled?: boolean }>; metadataGeneration?: { providers?: TitleModel[] } } };
+    configured = config.agents?.metadataGeneration?.providers ?? [];
+    providerSettings = config.agents?.providers ?? {};
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+  if (configured.length) return configured.filter(entry => !!entry.provider);
+
+  const candidates: TitleModel[] = [];
+  try {
+    const available = await paseo.providers.listAvailable();
+    const catalogs = await Promise.all(available.providers.filter(entry => entry.available && providerSettings[entry.provider]?.enabled !== false).map(async entry => {
+      try { return { provider: entry.provider, models: (await paseo.providers.listModels(entry.provider, { cwd: agent.cwd })).models ?? [] }; }
+      catch { return { provider: entry.provider, models: [] }; }
+    }));
+    for (const preferred of ["haiku", "gpt-5.4-mini", "minimax-m3", "nemotron-3-super"]) {
+      for (const catalog of catalogs) {
+        const model = catalog.models.find(item => item.isSelectable !== false && `${item.id} ${item.label}`.toLowerCase().includes(preferred));
+        if (model) { candidates.push({ provider: catalog.provider, model: model.id, ...(preferred === "gpt-5.4-mini" ? { thinkingOptionId: "low" } : {}) }); break; }
+      }
     }
-  ).metadataGeneration;
-  return metadata?.providers?.find((entry) => entry.provider) ?? null;
+  } catch (error) {
+    console.log(`[mypaseo:title] model discovery failed: ${String(error)}`);
+  }
+  const snapshot = await paseo.agents.ref(agent.id).refresh().catch(() => null);
+  const current = snapshot?.agent;
+  if (current?.provider || agent.provider) candidates.push({ provider: current?.provider ?? agent.provider, model: current?.runtimeInfo?.model ?? current?.model ?? undefined });
+  return candidates.filter((entry, index, list) => list.findIndex(other => other.provider === entry.provider && other.model === entry.model) === index);
 }
 
 async function fetchFirstPrompt(
@@ -105,26 +126,25 @@ export async function nameWorkspace(
   if (!workspaceId || agent.title === OUR_AGENT_TITLE) return;
   if (processed.has(workspaceId) || inFlight.has(workspaceId)) return;
 
-  // The event payload carries config.title, which is unset for agents created
-  // through the CLI or app composer; the provisional title lives on the snapshot.
-  const provisional = agent.title ?? (await paseo.agents.ref(agent.id).refresh())?.agent.title ?? null;
-  if (!provisional) return;
-  console.log(
-    `[mypaseo:title] agent.created: id=${agent.id} workspaceId=${workspaceId} title=${provisional}`,
-  );
   inFlight.add(workspaceId);
   try {
+    // The provisional title can arrive only on the agent snapshot.
+    const provisional = agent.title ?? (await paseo.agents.ref(agent.id).refresh())?.agent.title ?? null;
+    if (!provisional) return;
+    console.log(
+      `[mypaseo:title] agent.created: id=${agent.id} workspaceId=${workspaceId} title=${provisional}`,
+    );
     const settings = (await readSettings()).titleStyle;
     if (!settings.enabled) return;
-    if (matchesWorkspace(settings.excludeWorkspaceRegex, workspaceId)) {
-      console.log(`[mypaseo:title] skipped workspaceId=${workspaceId} matched exclude regex`);
+    if (matchesWorkspace(settings.excludeSessionRegex, agent.id) || matchesMetadata(settings.excludeMetadataRegex, agent.metadata ?? {})) {
+      console.log(`[mypaseo:title] skipped agent ${agent.id} matched exclusion rule`);
       return;
     }
     const ws = paseo.workspaces.ref(workspaceId);
     const titleAtStart = (await ws.refresh())?.name ?? null;
 
-    const model = await resolveModel(paseo, settings.model);
-    if (!model) {
+    const models = await resolveModels(paseo, settings.model, agent);
+    if (!models.length) {
       console.log(
         "[mypaseo:title] no model: settings.model is empty and agents.metadataGeneration.providers is unset",
       );
@@ -145,33 +165,31 @@ export async function nameWorkspace(
       '只返回 JSON，格式：{"title": "…"}，不要输出其他内容。',
     ].join("\n");
 
-    // Create inside the target workspace so the daemon does not spawn a stray
-    // directory workspace for the one-shot generator.
-    const handle = await paseo.workspaces.ref(workspaceId).agents.create({
-      config: {
-        provider: model.provider + (model.model ? `/${model.model}` : ""),
-        ...(model.thinkingOptionId ? { thinkingOptionId: model.thinkingOptionId } : {}),
-      },
-      title: OUR_AGENT_TITLE,
-      prompt: promptText,
-      // Delegate to the triggering agent (same label the daemon's MCP create_agent
-      // path sets). Delegated agents skip attention broadcasts, so the generator
-      // finishing never raises a notification.
-      labels: { "paseo.parent-agent-id": agent.id },
-    });
     let lastMessage: string | null = null;
-    try {
-      const result = await handle.waitForFinish(GENERATE_TIMEOUT_MS);
-      lastMessage = result.lastMessage;
-      if (result.status !== "idle") {
-        console.log(
-          `[mypaseo:title] generation ended with status ${result.status}${result.error ? `: ${result.error}` : ""}`,
-        );
+    for (const model of models) {
+      try {
+        const handle = await paseo.workspaces.ref(workspaceId).agents.create({
+          config: {
+            provider: model.provider + (model.model ? `/${model.model}` : ""),
+            ...(model.thinkingOptionId ? { thinkingOptionId: model.thinkingOptionId } : {}),
+          },
+          title: OUR_AGENT_TITLE,
+          prompt: promptText,
+          labels: { "paseo.parent-agent-id": agent.id },
+        });
+        try {
+          const result = await handle.waitForFinish(GENERATE_TIMEOUT_MS);
+          if (result.status === "idle" && sanitizeTitle(extractTitle(result.lastMessage) ?? "")) {
+            lastMessage = result.lastMessage;
+            break;
+          }
+          console.log(`[mypaseo:title] generation ended with status ${result.status}${result.error ? `: ${result.error}` : ""}`);
+        } finally {
+          await handle.archive().catch(error => console.log(`[mypaseo:title] archiving generator failed: ${String(error)}`));
+        }
+      } catch (error) {
+        console.log(`[mypaseo:title] model ${model.provider} failed: ${String(error)}`);
       }
-    } finally {
-      await handle.archive().catch((error) =>
-        console.log(`[mypaseo:title] archiving generator failed: ${String(error)}`),
-      );
     }
 
     const generated = sanitizeTitle(extractTitle(lastMessage) ?? "");

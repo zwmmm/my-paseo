@@ -5,7 +5,7 @@ export const messages = defineTranslations({ resources: {
     settings: 'Settings', retry: 'Retry', quoteSection: 'Text selection', quoteEnabled: 'Enable quote selection',
     titleSection: 'Session title', titleEnabled: 'Generate titles automatically', prompt: 'Title prompt',
     model: 'Model override', modelHint: 'Leave empty to use the host metadata model; format: provider/model',
-    exclude: 'Exclude workspace IDs', excludeHint: 'Matching workspace IDs skip title generation; supports regex and /pattern/flags',
+    excludeSession: 'Exclude session IDs', excludeSessionHint: 'One regex per line; matches the session ID', excludeMetadata: 'Exclude metadata keys', excludeMetadataHint: 'One regex per line; matches metadata key names',
     invalidRegex: 'Invalid regular expression; changes have not been saved', saveFailed: 'Could not save settings',
   },
   'zh-CN': {
@@ -13,7 +13,7 @@ export const messages = defineTranslations({ resources: {
     settings: '设置', retry: '重试', quoteSection: '划词引用', quoteEnabled: '启用划词引用',
     titleSection: '会话标题', titleEnabled: '自动生成标题', prompt: '标题提示词',
     model: '模型覆盖', modelHint: '留空使用宿主元数据模型；格式：provider/model',
-    exclude: '排除工作区 ID', excludeHint: '匹配的工作区跳过标题生成；支持正则及 /pattern/flags',
+    excludeSession: '排除会话 ID', excludeSessionHint: '每行一条正则，匹配会话 ID', excludeMetadata: '排除元数据键', excludeMetadataHint: '每行一条正则，匹配元数据键名',
     invalidRegex: '正则表达式无效，尚未保存', saveFailed: '保存失败',
   },
 } });

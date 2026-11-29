@@ -3,8 +3,9 @@ import { Pressable, Text, View } from 'react-native';
 import { useSettings, useTranslation, type PluginSurfaceProps } from '@getpaseo/plugin/client';
 import { SettingsAction, SettingsCard, SettingsInput, SettingsRow, SettingsSection, SettingsSwitch, TextInput } from '@getpaseo/plugin/client/ui';
 import { titleStyleSettings } from '../shared/settings';
-import { parseRegex } from '../shared/regex';
+import { parseRegexList } from '../shared/regex';
 import { messages } from './i18n';
+import { settingsToSave } from './settings-save';
 
 export function SettingsScreen({ theme }: PluginSurfaceProps) {
   const settings = useSettings(titleStyleSettings);
@@ -16,14 +17,14 @@ function Editor({ settings, theme }: { settings: Extract<ReturnType<typeof useSe
   const { t } = useTranslation(messages);
   const [draft, setDraft] = useState(settings.values);
   const [tab, setTab] = useState<'quote' | 'title'>('quote');
-  let invalid = false;
-  try { parseRegex(draft.titleStyle.excludeWorkspaceRegex); } catch { invalid = true; }
-  const dirty = JSON.stringify(draft) !== JSON.stringify(settings.values);
+  const invalidRegex = (value: string) => { try { parseRegexList(value); return false; } catch { return true; } };
+  const valuesToSave = settingsToSave(draft, settings.values);
+  const dirty = JSON.stringify(valuesToSave) !== JSON.stringify(settings.values);
   useEffect(() => {
-    if (!dirty || invalid || !draft.titleStyle.instructions.trim() || settings.saving || settings.saveError) return;
-    const id = setTimeout(() => { void settings.save(draft, settings.revision); }, 600);
+    if (!dirty || settings.saving || settings.saveError) return;
+    const id = setTimeout(() => { void settings.save(valuesToSave, settings.revision); }, 600);
     return () => clearTimeout(id);
-  }, [draft, dirty, invalid, settings]);
+  }, [dirty, settings, draft]);
   const updateTitle = (patch: Partial<typeof draft.titleStyle>) => setDraft(current => ({ ...current, titleStyle: { ...current.titleStyle, ...patch } }));
   return <>
     <View accessibilityRole="tablist" style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: theme.colors.border, marginBottom: 16 }}>
@@ -37,7 +38,12 @@ function Editor({ settings, theme }: { settings: Extract<ReturnType<typeof useSe
       <SettingsSwitch label={t('titleEnabled')} value={draft.titleStyle.enabled} onValueChange={enabled => updateTitle({enabled})} />
       <SettingsRow label={t('prompt')}><TextInput multiline value={draft.titleStyle.instructions} onChangeText={instructions => updateTitle({instructions})} style={{ color: theme.colors.foreground, backgroundColor: theme.colors.surface1, borderColor: theme.colors.border, borderWidth: 1, borderRadius: 8, padding: 10, minHeight: 96 }} /></SettingsRow>
       <SettingsInput label={t('model')} hint={t('modelHint')} initialValue={draft.titleStyle.model} onChangeText={model => updateTitle({model})} />
-      <SettingsInput label={t('exclude')} hint={t('excludeHint')} error={invalid ? t('invalidRegex') : undefined} initialValue={draft.titleStyle.excludeWorkspaceRegex} onChangeText={excludeWorkspaceRegex => updateTitle({excludeWorkspaceRegex})} />
+      <SettingsRow label={t('excludeSession')} hint={t('excludeSessionHint')} error={invalidRegex(draft.titleStyle.excludeSessionRegex) ? t('invalidRegex') : undefined}>
+        <TextInput multiline value={draft.titleStyle.excludeSessionRegex} onChangeText={excludeSessionRegex => updateTitle({excludeSessionRegex})} style={{ color: theme.colors.foreground, backgroundColor: theme.colors.surface1, borderColor: theme.colors.border, borderWidth: 1, borderRadius: 8, padding: 10, minHeight: 80, textAlignVertical: 'top' }} />
+      </SettingsRow>
+      <SettingsRow label={t('excludeMetadata')} hint={t('excludeMetadataHint')} error={invalidRegex(draft.titleStyle.excludeMetadataRegex) ? t('invalidRegex') : undefined}>
+        <TextInput multiline value={draft.titleStyle.excludeMetadataRegex} onChangeText={excludeMetadataRegex => updateTitle({excludeMetadataRegex})} style={{ color: theme.colors.foreground, backgroundColor: theme.colors.surface1, borderColor: theme.colors.border, borderWidth: 1, borderRadius: 8, padding: 10, minHeight: 80, textAlignVertical: 'top' }} />
+      </SettingsRow>
     </SettingsCard></SettingsSection>}
     {settings.saveError ? <SettingsCard><SettingsRow label={t('settings')} error={t('saveFailed')} /></SettingsCard> : null}
   </>;
