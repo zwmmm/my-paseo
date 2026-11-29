@@ -1,1 +1,15 @@
-{"id":"mypaseo","name":"My Paseo","description":"Personal tools for Paseo","requirements":{"paseo":">=0.17.5"}}
+{
+  "id": "mypaseo",
+  "name": "My Paseo",
+  "description": "Quote selected chat text and customize workspace titles",
+  "requirements": {
+    "paseo": ">=0.17.5"
+  },
+  "translations": {
+    "zh-CN": {
+      "name": "My Paseo",
+      "description": "引用聊天选中文本并自定义工作区标题"
+    }
+  },
+  "icon": "assets/icon.png"
+}

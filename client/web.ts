@@ -6,7 +6,7 @@ const INTERACTIVE = 'button, input, textarea, [contenteditable="true"]';
 const rootKey = Symbol.for('mypaseo.quote.controller');
 type Root = typeof globalThis & { [rootKey]?: () => void };
 
-export function mountQuote(composer: PluginComposer, theme: PluginTheme): () => void {
+export function mountQuote(composer: PluginComposer, theme: PluginTheme, labels: { quote: string; separate: string }): () => void {
   const root = globalThis as Root;
   root[rootKey]?.();
   const host = document.createElement('div');
@@ -38,12 +38,15 @@ export function mountQuote(composer: PluginComposer, theme: PluginTheme): () => 
     if (!rect) return hide();
     text = value;
     if (!cross && start?.closest('pre') && start.closest('pre') === end?.closest('pre')) text = `\`\`\`\n${value}\n\`\`\``;
-    button.textContent = cross ? '请分段引用' : '❞ 引用';
+    button.textContent = cross ? labels.separate : `❞ ${labels.quote}`;
     host.style.left = `${Math.max(8, Math.min(innerWidth - 130, rect.left + rect.width / 2 - 40))}px`;
     host.style.top = `${Math.max(8, rect.top - 42)}px`;
     if (!host.matches(':popover-open')) host.showPopover();
   };
   const schedule = () => { clearTimeout(timer); timer = setTimeout(update, 0); };
+  const pointerDown = (event: PointerEvent) => {
+    if (!event.composedPath().includes(host)) { clearTimeout(timer); hide(); }
+  };
   const key = (event: KeyboardEvent) => { if (event.key === 'Escape') hide(); };
   const click = () => {
     if (cross) return;
@@ -57,12 +60,14 @@ export function mountQuote(composer: PluginComposer, theme: PluginTheme): () => 
   button.addEventListener('pointerdown', prevent);
   button.addEventListener('mousedown', prevent);
   button.addEventListener('click', click);
+  document.addEventListener('pointerdown', pointerDown, true);
   document.addEventListener('selectionchange', schedule);
   document.addEventListener('keydown', key);
   window.addEventListener('scroll', schedule, true);
   window.addEventListener('resize', schedule);
   const dispose = () => {
     clearTimeout(timer);
+    document.removeEventListener('pointerdown', pointerDown, true);
     document.removeEventListener('selectionchange', schedule);
     document.removeEventListener('keydown', key);
     window.removeEventListener('scroll', schedule, true);
