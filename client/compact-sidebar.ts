@@ -21,14 +21,15 @@ export function mountCompactSidebar(): () => void {
       ${group} { flex-direction: row; flex-wrap: wrap; }
       ${layoutItem} { flex: 0 0 100%; }
       ${compactItem} {
-        flex: 1 0 auto;
-        width: max-content;
-        max-width: 100%;
-      }
-      ${layoutItem}:is(${row}), ${compactItem} > ${row} {
+        flex: 1 1 0;
+        min-width: min(68px, 100%);
         padding-inline: 4px;
       }
+      ${compactItem} > ${row} {
+        padding-inline: 0;
+      }
       ${compactItem} ${action} {
+        justify-content: center;
         padding-inline: 6px;
         column-gap: 4px;
       }
