@@ -1,8 +1,13 @@
 import { isPaseoDesktop } from './web';
 
 const action = 'button[aria-label]:is([data-testid="sidebar-sessions"], [data-testid="sidebar-schedules"], [data-testid^="plugin-sidebar-"]):only-child';
-const group = `[data-testid="sidebar-nav-scroll"] > div > div:has(> div > div > ${action})`;
-const simpleRow = `div:has(> div:only-child > ${action} > div:first-child > svg:only-child):has(> div > ${action} > div:first-child + [dir="auto"]:last-child)`;
+// Paseo's plugin popover wrapper uses display: contents, so its children are the flex items.
+const popoverWrapper = 'div[style*="display: contents"]';
+const group = `[data-testid="sidebar-nav-scroll"] > div > div:has(${action})`;
+const layoutItem = `:is(${group} > :not(${popoverWrapper}), ${group} > ${popoverWrapper} > *)`;
+const simpleRow = (wrapper = '') => `div:has(> ${wrapper}div:only-child > ${action} > div:first-child > svg:only-child):has(> ${wrapper}div > ${action} > div:first-child + [dir="auto"]:last-child)`;
+const row = simpleRow();
+const compactItem = `${layoutItem}:is(${row}, ${simpleRow('div:only-child > ')})`;
 const styleAttribute = 'data-mypaseo-compact-sidebar';
 
 export function mountCompactSidebar(): () => void {
@@ -14,14 +19,16 @@ export function mountCompactSidebar(): () => void {
   if (!style.isConnected) {
     style.textContent = `
       ${group} { flex-direction: row; flex-wrap: wrap; }
-      ${group} > * { flex: 0 0 100%; }
-      ${group} > ${simpleRow} {
+      ${layoutItem} { flex: 0 0 100%; }
+      ${compactItem} {
         flex: 1 0 auto;
         width: max-content;
         max-width: 100%;
+      }
+      ${layoutItem}:is(${row}), ${compactItem} > ${row} {
         padding-inline: 4px;
       }
-      ${group} > ${simpleRow} > div > ${action} {
+      ${compactItem} ${action} {
         padding-inline: 6px;
         column-gap: 4px;
       }
