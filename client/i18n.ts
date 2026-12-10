@@ -7,6 +7,9 @@ export const messages = defineTranslations({ resources: {
     model: 'Model override', modelHint: 'Leave empty to use the host metadata model; format: provider/model',
     excludeSession: 'Exclude session IDs', excludeSessionHint: 'One regex per line; matches the session ID', excludeMetadata: 'Exclude metadata keys', excludeMetadataHint: 'One regex per line; matches metadata key names',
     invalidRegex: 'Invalid regular expression; changes have not been saved', saveFailed: 'Could not save settings',
+    terminalSection: 'Terminal', terminalPadding: 'Terminal padding (px)',
+    terminalPaddingHint: 'Applies to all four sides of the desktop terminal. Use 0 to restore the default.',
+    invalidTerminalPadding: 'Enter a non-negative whole number.',
   },
   'zh-CN': {
     quote: '引用', separate: '请分段引用', searchQuotes: '搜索引用',
@@ -15,5 +18,8 @@ export const messages = defineTranslations({ resources: {
     model: '模型覆盖', modelHint: '留空使用宿主元数据模型；格式：provider/model',
     excludeSession: '排除会话 ID', excludeSessionHint: '每行一条正则，匹配会话 ID', excludeMetadata: '排除元数据键', excludeMetadataHint: '每行一条正则，匹配元数据键名',
     invalidRegex: '正则表达式无效，尚未保存', saveFailed: '保存失败',
+    terminalSection: '终端', terminalPadding: '终端内边距（px）',
+    terminalPaddingHint: '应用于桌面终端的四边，填入 0 恢复默认布局。',
+    invalidTerminalPadding: '请输入非负整数。',
   },
 } });

@@ -1,6 +1,10 @@
 import type { PluginComposer } from '@getpaseo/plugin/client';
 import type { PluginTheme } from '@getpaseo/plugin';
 
+export function isPaseoDesktop(): boolean {
+  return typeof window !== 'undefined' && 'paseoDesktop' in window;
+}
+
 const MESSAGE = '[data-testid="assistant-message"], [data-testid="user-message"], [data-message-id], [data-bcselection]';
 const INTERACTIVE = 'button, input, textarea, [contenteditable="true"]';
 const rootKey = Symbol.for('mypaseo.quote.controller');
