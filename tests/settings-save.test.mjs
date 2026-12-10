@@ -36,13 +36,14 @@ test('invalid title draft does not block saving quote and terminal settings', ()
   assert.equal(draft.titleStyle.excludeSessionRegex, '[');
 });
 
-test('terminal padding defaults to zero in existing settings and round-trips as pixels', () => {
+test('terminal padding defaults to eight in existing settings and round-trips as pixels', () => {
   const saved = schema.parse({ quote: { enabled: false } });
-  assert.equal(saved.terminalPadding, 0);
-  const padded = schema.parse(JSON.parse(JSON.stringify(settingsToSave({ ...saved, terminalPadding: '8' }, saved))));
-  assert.equal(padded.terminalPadding, 8);
+  assert.equal(saved.terminalPadding, 8);
+  const padded = schema.parse(JSON.parse(JSON.stringify(settingsToSave({ ...saved, terminalPadding: '12' }, saved))));
+  assert.equal(padded.terminalPadding, 12);
   assert.equal(padded.quote.enabled, false);
-  assert.equal(settingsToSave({ ...padded, terminalPadding: '0' }, padded).terminalPadding, 0);
+  const unpadded = schema.parse(JSON.parse(JSON.stringify(settingsToSave({ ...padded, terminalPadding: '0' }, padded))));
+  assert.equal(unpadded.terminalPadding, 0);
 });
 
 test('invalid padding keeps the saved value and lets other changes save', () => {
@@ -64,4 +65,38 @@ test('an editor that has not changed padding preserves the latest saved value', 
   const result = settingsToSave(draft, saved);
   assert.equal(result.terminalPadding, 8);
   assert.equal(result.quote.enabled, false);
+});
+
+test('existing settings enable all desktop features and preserve saved terminal pixels', () => {
+  const saved = schema.parse({ terminalPadding: 12, quote: { enabled: false } });
+  assert.deepEqual(saved.desktop, {
+    terminalPaddingEnabled: true,
+    compactSidebarEnabled: true,
+    explorerExpansionEnabled: true,
+  });
+  assert.equal(saved.quote.enabled, false);
+  assert.equal(settings.desktopPreferences(saved).terminalPadding, 12);
+});
+
+test('desktop switches apply independently and turning padding off preserves its configured value', () => {
+  const saved = schema.parse({ terminalPadding: 12, desktop: { explorerExpansionEnabled: false } });
+  const draft = { quote: saved.quote, titleStyle: saved.titleStyle, desktop: { terminalPaddingEnabled: false } };
+  const disabled = schema.parse(JSON.parse(JSON.stringify(settingsToSave(draft, saved))));
+  assert.equal(disabled.terminalPadding, 12);
+  assert.equal(disabled.desktop.explorerExpansionEnabled, false);
+  const effective = settings.desktopPreferences(disabled);
+  assert.equal(effective.terminalPadding, 0);
+  assert.equal(effective.compactSidebarEnabled, true);
+  assert.equal(effective.explorerExpansionEnabled, false);
+  const enabled = settingsToSave({ ...draft, desktop: { terminalPaddingEnabled: true, compactSidebarEnabled: false } }, disabled);
+  assert.equal(settings.desktopPreferences(enabled).terminalPadding, 12);
+  assert.equal(settings.desktopPreferences(enabled).compactSidebarEnabled, false);
+});
+
+test('an invalid title prompt cannot block turning title generation off', () => {
+  const saved = schema.parse({ titleStyle: { instructions: 'Keep this prompt' } });
+  const values = settingsToSave({ titleStyle: { enabled: false, instructions: '' } }, saved);
+  assert.equal(values.titleStyle.enabled, false);
+  assert.equal(values.titleStyle.instructions, 'Keep this prompt');
+  assert.equal(values.quote.enabled, true);
 });

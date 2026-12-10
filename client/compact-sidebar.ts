@@ -1,9 +1,10 @@
 import { isPaseoDesktop } from './web';
 
 const action = 'button[aria-label]:is([data-testid="sidebar-sessions"], [data-testid="sidebar-schedules"], [data-testid^="plugin-sidebar-"]):only-child';
-// Paseo's plugin popover wrapper uses display: contents, so its children are the flex items.
+// Paseo's plugin popover wrapper uses display: contents, so its children are the layout items.
 const popoverWrapper = 'div[style*="display: contents"]';
-const group = `[data-testid="sidebar-nav-scroll"] > div > div:has(${action})`;
+const container = '[data-testid="sidebar-nav-scroll"] > div';
+const group = `${container} > div:has(${action})`;
 const layoutItem = `:is(${group} > :not(${popoverWrapper}), ${group} > ${popoverWrapper} > *)`;
 const simpleRow = (wrapper = '') => `div:has(> ${wrapper}div:only-child > ${action} > div:first-child > svg:only-child):has(> ${wrapper}div > ${action} > div:first-child + [dir="auto"]:last-child)`;
 const row = simpleRow();
@@ -18,11 +19,17 @@ export function mountCompactSidebar(): () => void {
 
   if (!style.isConnected) {
     style.textContent = `
-      ${group} { flex-direction: row; flex-wrap: wrap; }
-      ${layoutItem} { flex: 0 0 100%; }
+      ${container}:has(> div ${action}) { container: mypaseo-sidebar / inline-size; }
+      ${group} { display: grid; grid-template-columns: minmax(0, 1fr); }
+      @container mypaseo-sidebar (min-width: 144px) {
+        ${group} { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @container mypaseo-sidebar (min-width: 288px) {
+        ${group} { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      }
+      ${layoutItem} { grid-column: 1 / -1; min-width: 0; }
       ${compactItem} {
-        flex: 1 1 0;
-        min-width: min(68px, 100%);
+        grid-column: auto;
         padding-inline: 4px;
       }
       ${compactItem} > ${row} {

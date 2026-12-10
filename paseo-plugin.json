@@ -11,5 +11,6 @@
       "description": "划词引用、自动生成简体中文工作区标题，以及调整桌面侧栏和终端布局。"
     }
   },
-  "icon": "assets/icon.png"
+  "icon": "assets/icon.png",
+  "media": ["assets/cover.png"]
 }
