@@ -67,13 +67,14 @@ export function mountDesktopSettings(client: PluginClientContext): () => void {
   const update = () => {
     if (hostPath && !lifetime.signal.aborted) runtime.set(hostPath, preferences);
   };
-  void client.paseo.hosts.list().then(({ self }) => {
-    hostPath = `/h/${encodeURIComponent(self.serverId)}`;
-    update();
-  }).catch(error => console.error('[mypaseo] Failed to identify the desktop host', error));
   const subscription = client.subscribe(desktopSettingsUpdates, {}, value => {
     preferences = value;
-    update();
+    if (hostPath) return update();
+    // Paseo replays settings on reconnect, including after an interrupted host lookup.
+    void client.paseo.hosts.list().then(({ self }) => {
+      hostPath = `/h/${encodeURIComponent(self.serverId)}`;
+      update();
+    }).catch(error => console.error('[mypaseo] Failed to identify the desktop host', error));
   }, {
     signal: lifetime.signal,
     onClosed: () => {
