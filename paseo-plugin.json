@@ -12,5 +12,16 @@
     }
   },
   "icon": "assets/icon.png",
-  "media": ["assets/cover.png"]
+  "media": [
+    "assets/promo/auto-title.jpg",
+    "assets/promo/demo-zh-CN.mp4",
+    "assets/promo/quote-zh-CN.png",
+    "assets/promo/cover-zh-CN.png",
+    "assets/promo/chat-narrow.jpg",
+    "assets/promo/right-open.jpg",
+    "assets/promo/right-closed.jpg",
+    "assets/promo/navigation.jpg",
+    "assets/promo/compact.jpg",
+    "assets/promo/marketplace.jpg"
+  ]
 }

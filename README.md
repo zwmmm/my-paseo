@@ -1,6 +1,32 @@
 # My Paseo
 
-My Paseo 提供聊天划词引用、自动生成会话标题，以及桌面布局调整。标题设置支持用正则匹配会话 ID 和元数据键名，命中后跳过重命名。每行可配置一条规则。
+My Paseo 根据首条消息自动生成中文工作区标题。选中聊天中的一句话，点击「引用」就能接着追问。桌面端还可以调整左右侧栏和终端留白。
+
+[观看 29 秒横版宣传片（MP4）](assets/promo/demo-zh-CN.mp4) · [在 Paseo 插件市场下载](https://paseo.sh/plugins/zwmmm/mypaseo)
+
+<table>
+  <tr>
+    <td width="33%" align="center"><a href="assets/promo/auto-title.jpg"><img src="assets/promo/auto-title.jpg" alt="根据首条消息生成中文工作区标题"></a><br>自动生成中文标题</td>
+    <td width="33%" align="center"><a href="assets/promo/quote-zh-CN.png"><img src="assets/promo/quote-zh-CN.png" alt="选中聊天原文并点击引用，将选段附到输入框"></a><br>划词引用</td>
+    <td width="33%" align="center"><a href="assets/promo/cover-zh-CN.png"><img src="assets/promo/cover-zh-CN.png" alt="My Paseo 宣传图，展开右栏，聊天不挤"></a><br>功能概览</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="assets/promo/chat-narrow.jpg"><img src="assets/promo/chat-narrow.jpg" alt="窗口宽度固定时，右侧栏挤窄会话区"></a><br>固定窗口下的会话</td>
+    <td align="center"><a href="assets/promo/right-open.jpg"><img src="assets/promo/right-open.jpg" alt="桌面空间足够时，窗口随右侧栏展开而加宽"></a><br>展开右栏，保留会话宽度</td>
+    <td align="center"><a href="assets/promo/right-closed.jpg"><img src="assets/promo/right-closed.jpg" alt="关闭右侧栏时，窗口只减去此前增加的宽度"></a><br>收起右栏，窗口回缩</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="assets/promo/navigation.jpg"><img src="assets/promo/navigation.jpg" alt="紧凑模式关闭时，左侧导航项逐行排列"></a><br>默认左侧栏</td>
+    <td align="center"><a href="assets/promo/compact.jpg"><img src="assets/promo/compact.jpg" alt="导航项收为顶部图标，显示更多工作区"></a><br>紧凑左侧栏</td>
+    <td align="center"><a href="assets/promo/marketplace.jpg"><img src="assets/promo/marketplace.jpg" alt="在 Paseo 插件市场搜索 My Paseo 下载"></a><br>插件市场下载</td>
+  </tr>
+</table>
+
+## 功能与设置
+
+桌面端展开右侧栏时，My Paseo 会尝试加宽窗口，尽量保留会话区宽度。收起右侧栏时，窗口只减去此前增加的宽度。
+
+标题设置支持用正则匹配会话 ID 和元数据键名，命中后跳过重命名。每行可配置一条规则。
 
 在 Paseo 0.21 桌面端开启「紧凑左侧栏」后，只有图标和名称的导航项会以图标形式排在顶部加号右侧。放不下的图标会在下方换行。在 **设置 → 插件 → My Paseo → 终端** 中可设置终端四边的内边距，默认为 8 像素，填入 0 可取消留白。
 
