@@ -2,7 +2,7 @@
 
 My Paseo 根据首条消息自动生成中文工作区标题。选中聊天中的一句话，点击「引用」就能接着追问。桌面端还可以调整左右侧栏和终端留白。
 
-[观看 29 秒横版宣传片（MP4）](assets/promo/demo-zh-CN.mp4) · [在 Paseo 插件市场下载](https://paseo.sh/plugins/zwmmm/mypaseo)
+[观看 29 秒横版宣传片（MP4）](https://cdn.jsdelivr.net/gh/zwmmm/my-paseo@8e3aaea4c239e4870a36b489ca4a1a9ee9ae2c41/assets/promo/demo-zh-CN.mp4) · [在 Paseo 插件市场下载](https://paseo.sh/plugins/zwmmm/mypaseo)
 
 <table>
   <tr>

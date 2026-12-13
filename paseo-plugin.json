@@ -14,7 +14,7 @@
   "icon": "assets/icon.png",
   "media": [
     "assets/promo/auto-title.jpg",
-    "assets/promo/demo-zh-CN.mp4",
+    "https://cdn.jsdelivr.net/gh/zwmmm/my-paseo@8e3aaea4c239e4870a36b489ca4a1a9ee9ae2c41/assets/promo/demo-zh-CN.mp4",
     "assets/promo/quote-zh-CN.png",
     "assets/promo/cover-zh-CN.png",
     "assets/promo/chat-narrow.jpg",
