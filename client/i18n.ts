@@ -1,6 +1,12 @@
 import { defineTranslations } from '@getpaseo/plugin/client';
 export const messages = defineTranslations({ resources: {
   en: {
+    interactiveCard: 'Interactive card',
+    share: 'Chat screenshot', choose: 'Select messages', selected: '{{total}} selected', all: 'Select all', none: 'Clear',
+    you: 'You', older: 'Load earlier messages', loading: 'Loading…', loadFailed: 'Could not load messages',
+    noMessages: 'No text to share', preview: 'Preview', switchToLight: 'Switch to light', switchToDark: 'Switch to dark', aurora: 'Aurora', ocean: 'Ocean', sunset: 'Sunset', plain: 'Plain',
+    copyImage: 'Copy image', copied: 'Image copied', download: 'Save PNG', exportFailed: 'Image operation failed. Try saving the PNG.',
+    renderFailed: 'Could not render image. Try refreshing.', tooLong: 'Image too tall. Select fewer messages.', refresh: 'Refresh',
     quote: 'Quote', separate: 'Quote passages separately', searchQuotes: 'Search quotes',
     settings: 'Settings', retry: 'Retry', quoteEnabled: 'Enable quote selection',
     titleSection: 'Session title', titleEnabled: 'Generate titles automatically', prompt: 'Title prompt',
@@ -14,6 +20,12 @@ export const messages = defineTranslations({ resources: {
     invalidTerminalPadding: 'Enter a non-negative whole number.',
   },
   'zh-CN': {
+    interactiveCard: '交互卡片',
+    share: '对话截图', choose: '选择消息', selected: '已选 {{total}} 条', all: '全选', none: '清空',
+    you: '我', older: '加载更早的消息', loading: '加载中…', loadFailed: '无法读取对话',
+    noMessages: '暂无可分享的正文', preview: '预览', switchToLight: '切换为浅色', switchToDark: '切换为深色', aurora: '极光', ocean: '海洋', sunset: '日落', plain: '素色',
+    copyImage: '复制图片', copied: '已复制图片', download: '保存 PNG', exportFailed: '图片操作失败，请尝试保存 PNG',
+    renderFailed: '图片生成失败，请刷新重试', tooLong: '图片过长，请减少所选消息', refresh: '刷新',
     quote: '引用', separate: '请分段引用', searchQuotes: '搜索引用',
     settings: '设置', retry: '重试', quoteEnabled: '启用划词引用',
     titleSection: '会话标题', titleEnabled: '自动生成标题', prompt: '标题提示词',

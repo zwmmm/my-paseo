@@ -1,14 +1,15 @@
 {
   "id": "mypaseo",
   "name": "My Paseo",
-  "description": "Quote chat text, generate workspace titles in Simplified Chinese by default, and adjust the desktop sidebar and terminal layout.",
+  "description": "Share chats as PNG images, quote text, generate workspace titles in Simplified Chinese by default, and adjust the desktop sidebar and terminal layout.",
+  "build": [["npm", "ci", "--omit=dev", "--ignore-scripts"]],
   "requirements": {
     "paseo": ">=0.17.5"
   },
   "translations": {
     "zh-CN": {
       "name": "My Paseo",
-      "description": "划词引用、自动生成简体中文工作区标题，以及调整桌面侧栏和终端布局。"
+      "description": "分享对话截图、划词引用、自动生成简体中文工作区标题，以及调整桌面侧栏和终端布局。"
     }
   },
   "icon": "assets/icon.png",
