@@ -1,6 +1,6 @@
 My Paseo adds chat screenshots, quotes, automatic workspace titles, and desktop layout adjustments.
 
-On desktop and web, use the camera in the workspace header to select messages from the active chat. The panel reads the chat timeline and renders Markdown locally. Copy the image or save a PNG. Tool calls, reasoning entries and Artideck monitor notices are excluded. Check the preview for private details in the text before sharing. Git installations need npm to install the locked Markdown parser.
+On desktop and web, use the camera in the workspace header to select messages from the active chat. Click the checklist icon on a message to select it and every message after it. Click Undo to restore your previous selection. The panel reads the chat timeline and renders Markdown locally. Copy the image or save a PNG. Tool calls, reasoning entries and Artideck monitor notices are excluded. Check the preview for private details in the text before sharing. Git installations need npm to install the locked Markdown parser.
 
 On desktop and web, select text in a chat message and choose Quote to attach the passage to the current composer. The attachment is sent with your message. The title tool uses an agent to generate a workspace title from the first user message. Titles default to Simplified Chinese, and you can change the instructions or override the model.
 

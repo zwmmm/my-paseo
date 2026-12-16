@@ -65,6 +65,14 @@ export function shareMessages(entries: readonly Entry[], cardLabel = 'Interactiv
   return messages.filter(message => message.role !== 'user' || !isMonitorNotice(message.text));
 }
 
+export type ShareSelection = { selected: Set<number>; previous?: Set<number> };
+
+export function selectToEnd(messages: ShareMessage[], index: number, current: ShareSelection): ShareSelection {
+  const ids = messages.slice(index).map(message => message.id);
+  if (ids.length === current.selected.size && ids.every(id => current.selected.has(id))) return current;
+  return { selected: new Set(ids), previous: current.selected };
+}
+
 export function latestSelection(messages: ShareMessage[]) {
   const last = messages.at(-1);
   const question = messages.at(-2);

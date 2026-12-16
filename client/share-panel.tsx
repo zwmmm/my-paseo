@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePaseo, useTranslation, type PluginAgentPanelProps } from '@getpaseo/plugin/client';
 import { messages } from './i18n';
-import { latestSelection, shareMessages, type ShareMessage } from './share';
+import { latestSelection, selectToEnd, shareMessages, type ShareMessage, type ShareSelection } from './share';
 import { backgrounds, renderShareImage } from './share-image';
 
 export function SharePanel(props: PluginAgentPanelProps) {
@@ -26,7 +26,7 @@ function ShareEditor({ params, theme, refresh }: PluginAgentPanelProps & { refre
   const [cursor, setCursor] = useState<{ epoch: string; seq: number }>();
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [selected, setSelected] = useState(new Set<number>());
+  const [{ selected, previous }, setSelection] = useState<ShareSelection>({ selected: new Set() });
   const [background, setBackground] = useState<keyof typeof backgrounds>('aurora');
   const { colors, fontSize } = theme as typeof theme & { fontSize?: { content: number; code: number; base: number; sm: number } };
   const { content = 15, code = 12, base = 14, sm = 12 } = fontSize ?? {};
@@ -48,7 +48,7 @@ function ShareEditor({ params, theme, refresh }: PluginAgentPanelProps & { refre
       if (cursor && page.staleCursor) throw new Error('Stale timeline');
       const batch = shareMessages(page.entries, t('interactiveCard'));
       setItems(previous => cursor ? [...batch, ...previous] : batch);
-      if (!cursor) setSelected(latestSelection(batch));
+      if (!cursor) setSelection({ selected: latestSelection(batch) });
       setCursor(page.hasOlder ? page.startCursor ?? undefined : undefined);
     } catch {
       setFailed(true);
@@ -123,9 +123,22 @@ function ShareEditor({ params, theme, refresh }: PluginAgentPanelProps & { refre
       .mypaseo-share .swatch:focus-visible { outline:2px solid ${colors.accent}; outline-offset:-2px }
       .mypaseo-share .swatch[aria-pressed=true] { outline:2px solid ${colors.accent}; outline-offset:1px }
       .mypaseo-share .scroll { flex:1; overflow:auto; padding:12px; min-height:0; overflow-wrap:anywhere }
-      .mypaseo-share .row { display:flex; gap:9px; align-items:flex-start; border:1px solid transparent; padding:10px; margin-bottom:6px; border-radius:12px; cursor:pointer }
+      .mypaseo-share .row { position:relative; container-type:inline-size; border:1px solid transparent; margin-bottom:6px; border-radius:12px }
+      .mypaseo-share .row label { display:flex; gap:9px; align-items:flex-start; padding:10px; cursor:pointer }
       .mypaseo-share .row:hover, .mypaseo-share .row:has(:checked) { background:${colors.surface2} }
       .mypaseo-share .row:has(:checked) { border-color:${colors.border} }
+      .mypaseo-share .range { position:absolute; top:5px; right:6px; display:grid; place-items:center; width:28px; height:28px; padding:0; border:0; background:transparent; color:${colors.foregroundMuted}; opacity:0; pointer-events:none }
+      .mypaseo-share .row:hover .range, .mypaseo-share .row:has(:focus-visible) .range { opacity:1; pointer-events:auto }
+      .mypaseo-share .range:is(:hover,:focus-visible) { color:${colors.accent}; background:${colors.surface1} }
+      .mypaseo-share .range::before { content:attr(aria-label); position:absolute; right:calc(100% + 6px); top:50%; transform:translateY(-50%); width:max-content; max-width:calc(100cqw - 68px); padding:4px 8px; border-radius:6px; background:${colors.foreground}; color:${colors.surface0}; pointer-events:none; visibility:hidden }
+      .mypaseo-share .range:focus-visible::before { visibility:visible }
+      @media (hover:hover) {
+        .mypaseo-share .range:hover::before { visibility:visible }
+      }
+      @media (pointer:coarse) {
+        .mypaseo-share .range { opacity:1; pointer-events:auto; top:0; right:0; width:40px; height:40px }
+        .mypaseo-share .row small { min-height:26px }
+      }
       .mypaseo-share input { accent-color:${colors.accent}; cursor:pointer }
       .mypaseo-share small { display:block; color:${colors.foregroundMuted}; margin-bottom:4px }
       .mypaseo-share .excerpt { font-size:${content}px; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; white-space:pre-wrap }
@@ -139,22 +152,31 @@ function ShareEditor({ params, theme, refresh }: PluginAgentPanelProps & { refre
       <header>
         <strong>{t('choose')}</strong>
         <button onClick={refresh}>{t('refresh')}</button>
-        <button disabled={!items.length} onClick={() => setSelected(new Set(allSelected ? [] : items.map(m => m.id)))}>
+        <button disabled={!items.length} onClick={() => setSelection({ selected: new Set(allSelected ? [] : items.map(m => m.id)) })}>
           {t(allSelected ? 'none' : 'all')}
         </button>
       </header>
       <div className="scroll" ref={list}>
         {loading ? t('loading') : failed ? <button onClick={load}>{t('loadFailed')} · {t('retry')}</button>
           : cursor ? <button onClick={load}>{t('older')}</button> : !items.length && t('noMessages')}
-        {items.map(({ id, role, text }) =>
-          <label key={id} className="row">
-            <input type="checkbox" checked={selected.has(id)} onChange={() => {
-              const next = new Set(selected);
-              if (next.has(id)) next.delete(id); else next.add(id);
-              setSelected(next);
-            }} />
-            <span><small>{role === 'user' ? t('you') : 'AI'}</small><span className="excerpt">{text}</span></span>
-          </label>)}
+        {items.map(({ id, role, text }, index) =>
+          <div key={id} className="row">
+            <label>
+              <input type="checkbox" checked={selected.has(id)} onChange={() => {
+                const next = new Set(selected);
+                if (next.has(id)) next.delete(id); else next.add(id);
+                setSelection({ selected: next });
+              }} />
+              <span><small>{role === 'user' ? t('you') : 'AI'}</small><span className="excerpt">{text}</span></span>
+            </label>
+            {index < items.length - 1 && <button type="button" className="range"
+              aria-label={t('selectToEnd', { total: items.length - index })}
+              onClick={() => setSelection(current => selectToEnd(items, index, current))}>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m3 6 2 2 4-4M13 6h8M3 16l2 2 4-4M13 16h8" />
+              </svg>
+            </button>}
+          </div>)}
       </div>
     </section>
     <section style={{ background: colors.surface1 }}>
@@ -181,6 +203,7 @@ function ShareEditor({ params, theme, refresh }: PluginAgentPanelProps & { refre
       </div>
       <footer>
         <strong role="status">{status || t('selected', { total: selected.size })}</strong>
+        {previous && <button onClick={() => setSelection({ selected: previous })}>{t('undo')}</button>}
         <button disabled={disabled} onClick={() => save(true)}>{t('copyImage')}</button>
         <button disabled={disabled} className="primary" onClick={() => save(false)}>{t('download')}</button>
       </footer>

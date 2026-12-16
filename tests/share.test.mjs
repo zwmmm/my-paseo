@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { shareMessages, latestSelection, renderMarkdown } from '../client/share.ts';
+import { shareMessages, latestSelection, selectToEnd, renderMarkdown } from '../client/share.ts';
 
 test('share keeps the question and final answer, never tool data, progress or thought text', () => {
   const entries = [
@@ -29,6 +29,30 @@ test('choice starts at the last question and skips blank and unfinished thoughts
   ]);
   assert.deepEqual(messages.map(m => m.text), ['Earlier', 'Question', 'Answer']);
   assert.deepEqual([...latestSelection(messages)], [2, 3]);
+});
+
+test('selecting to the end replaces a scattered selection and keeps it for undo', () => {
+  const messages = [
+    { id: 1, role: 'user', text: 'First' },
+    { id: 5, role: 'assistant', text: 'Answer' },
+    { id: 8, role: 'user', text: 'Next' },
+    { id: 12, role: 'assistant', text: 'Last' },
+  ];
+  const initial = { selected: new Set([1, 5, 12]) };
+  const range = selectToEnd(messages, 1, initial);
+  assert.deepEqual([...range.selected], [5, 8, 12]);
+  assert.deepEqual([...range.previous], [1, 5, 12]);
+  const repeated = selectToEnd(messages, 1, range);
+  assert.deepEqual([...repeated.previous], [1, 5, 12]);
+  const all = selectToEnd(messages, 0, repeated);
+  assert.deepEqual([...all.selected], [1, 5, 8, 12]);
+  assert.deepEqual([...all.previous], [5, 8, 12]);
+});
+
+test('selecting the default range does not create an undo step', () => {
+  const messages = [{ id: 2, role: 'user', text: 'Q' }, { id: 4, role: 'assistant', text: 'A' }];
+  const range = selectToEnd(messages, 0, { selected: latestSelection(messages) });
+  assert.equal(range.previous, undefined);
 });
 
 test('independent assistant turns stay separate even without a question', () => {
