@@ -1,6 +1,15 @@
 // Scoped to the file panel. All UI colors and type come from Paseo.
 export const playerCss = `
 .myp-media{container-type:inline-size;display:flex;flex-direction:column;width:100%;height:100%;min-width:0;min-height:0;flex:1;background:var(--base);color:var(--ink);font-family:var(--paseo-ui-font,var(--fontFamily-ui,inherit))}
+.myp-media.pending{align-items:center;justify-content:center;gap:12px;font-size:.875em;text-align:center}
+.myp-media .levels{display:flex;align-items:center;gap:3px;height:26px;color:var(--accent)}
+.myp-media .levels i{width:3px;height:10px;border-radius:3px;background:currentColor}
+.myp-media .levels i:nth-child(even){height:18px;animation-delay:-.3s}
+.myp-media .levels i:nth-child(3){height:26px;animation-delay:-.6s}
+@media (prefers-reduced-motion:no-preference){
+  .myp-media .levels i{animation:myp-level .9s ease-in-out infinite alternate}
+}
+@keyframes myp-level{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
 .myp-media *{box-sizing:border-box}
 .myp-media :is(.track,.screen){position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;flex:1;min-height:0;overflow:hidden}
 .myp-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;cursor:pointer}

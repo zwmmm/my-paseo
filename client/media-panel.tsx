@@ -91,12 +91,20 @@ function WholeFile(props: Props) {
       active = false;
     };
   }, [props.file]);
-  if (!source)
+  if (!source) {
+    const { surface0, foregroundMuted, accent } = props.theme.colors;
     return (
-      <div role="status" style={{ color: props.theme.colors.foreground }}>
+      <div
+        className="myp-media pending"
+        role="status"
+        style={{ '--base': surface0, '--ink': foregroundMuted, '--accent': accent } as CSSProperties}
+      >
+        <style>{playerCss}</style>
+        {!failed && <span className="levels" aria-hidden="true"><i /><i /><i /><i /><i /></span>}
         {failed ? t('mediaError') : t('loading')}
       </div>
     );
+  }
   return <Player key={source} {...props} url={source} />;
 }
 
