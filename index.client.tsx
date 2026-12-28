@@ -1,4 +1,6 @@
 import type { PluginClientContext } from '@getpaseo/plugin/client';
+import { MediaPanel } from './client/media-panel';
+import { audioTypes, videoTypes } from './client/media';
 import { SettingsScreen } from './client/settings-screen';
 import { QuoteMount } from './client/quote-mount';
 import { quoteSearch } from './shared/quote-rpc';
@@ -17,6 +19,8 @@ export default function contribute(client: PluginClientContext) {
   if (typeof document !== 'undefined') {
     const title = messages.message('share');
     cleanups.push(
+      client.addFilePanel({ id: 'audio', title: messages.message('mediaAudio'), icon: 'Music', files: { extensions: audioTypes }, Component: MediaPanel }),
+      client.addFilePanel({ id: 'video', title: messages.message('mediaVideo'), icon: 'Film', files: { extensions: videoTypes }, Component: MediaPanel }),
       client.addAgentPanel({ id: 'share-image', title, icon: 'Camera', Component: SharePanel }),
       registerShareHeader(client, title),
     );

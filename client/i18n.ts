@@ -1,6 +1,8 @@
 import { defineTranslations } from '@getpaseo/plugin/client';
 export const messages = defineTranslations({ resources: {
   en: {
+    mediaNoStream:'Streaming is unavailable for this file or device.',mediaWhole:'Load full file',
+    mediaAudio: 'Audio', mediaVideo: 'Video', mediaPlay: 'Play', mediaPause: 'Pause', mediaSeek: 'Seek', mediaMute: 'Mute', mediaUnmute: 'Unmute', mediaSpeed: 'Playback speed', mediaLoop: 'Repeat', mediaFull: 'Full screen', mediaExit: 'Exit full screen', mediaError: 'Cannot play this file. Check the format or codec.', mediaMissing: 'Waveform unavailable', mediaPreparing: 'Preparing waveform…', mediaNoFull: 'Full screen is unavailable',
     interactiveCard: 'Interactive card',
     share: 'Chat screenshot', choose: 'Select messages', selected: '{{total}} selected', all: 'Select all', none: 'Clear',
     selectToEnd: 'Select to end ({{total}} messages)', undo: 'Undo',
@@ -21,6 +23,8 @@ export const messages = defineTranslations({ resources: {
     invalidTerminalPadding: 'Enter a non-negative whole number.',
   },
   'zh-CN': {
+    mediaNoStream:'当前文件或设备无法分段播放。',mediaWhole:'加载完整文件',
+    mediaAudio: '音频', mediaVideo: '视频', mediaPlay: '播放', mediaPause: '暂停', mediaSeek: '进度', mediaMute: '静音', mediaUnmute: '取消静音', mediaSpeed: '播放速度', mediaLoop: '循环播放', mediaFull: '全屏', mediaExit: '退出全屏', mediaError: '无法播放，请检查文件格式或编码。', mediaMissing: '暂无波形', mediaPreparing: '正在生成波形…', mediaNoFull: '当前环境不支持全屏',
     interactiveCard: '交互卡片',
     share: '对话截图', choose: '选择消息', selected: '已选 {{total}} 条', all: '全选', none: '清空',
     selectToEnd: '从这里选到最后（共{{total}}条）', undo: '撤销',
